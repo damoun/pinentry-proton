@@ -8,7 +8,7 @@ A secure pinentry program that retrieves passwords from [ProtonPass](https://git
 
 ```bash
 # macOS
-brew install gnupg protonpass-cli
+brew install gnupg proton-pass-cli
 
 # Linux (Debian/Ubuntu)
 apt install gnupg
@@ -29,7 +29,7 @@ sudo make install
 ```bash
 pass-cli login
 pass-cli item create login \
-  --vault "Personal" \
+  --vault-name "Personal" \
   --title "GPG Key" \
   --password "your-key-passphrase"
 ```

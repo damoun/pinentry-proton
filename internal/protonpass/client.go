@@ -34,11 +34,11 @@ func NewClient() *Client {
 // cliSearchDirs returns the usual pass-cli install directories. gpg-agent
 // keeps the PATH of the process that started it, which may not include them.
 func cliSearchDirs() []string {
-	dirs := []string{"/opt/homebrew/bin", "/usr/local/bin"}
+	var dirs []string
 	if home, err := os.UserHomeDir(); err == nil {
-		dirs = append([]string{filepath.Join(home, ".local", "bin")}, dirs...)
+		dirs = append(dirs, filepath.Join(home, ".local", "bin"))
 	}
-	return dirs
+	return append(dirs, "/opt/homebrew/bin", "/usr/local/bin")
 }
 
 // findCLI prefers pass-cli from PATH, then the first executable found in dirs

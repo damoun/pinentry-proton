@@ -55,7 +55,6 @@ func findCLI(dirs []string) string {
 }
 
 // SetCLIPath sets a custom path for the pass-cli executable
-// This is primarily used for testing with mock implementations
 func (c *Client) SetCLIPath(path string) {
 	c.cliPath = path
 }

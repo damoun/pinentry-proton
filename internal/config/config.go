@@ -18,6 +18,9 @@ type Config struct {
 	// Timeout for password retrieval in seconds (default: 60)
 	Timeout int `yaml:"timeout"`
 
+	// Absolute path to pass-cli (default: search PATH, then the usual install directories)
+	PassCLIPath string `yaml:"pass_cli_path"`
+
 	// Map of context matchers to ProtonPass item URIs
 	Mappings []Mapping `yaml:"mappings"`
 }
@@ -135,6 +138,10 @@ func (c *Config) Validate() error {
 		if !strings.HasPrefix(c.DefaultItem, "pass://") {
 			return fmt.Errorf("default_item must be a ProtonPass URI (pass://...)")
 		}
+	}
+
+	if c.PassCLIPath != "" && !filepath.IsAbs(c.PassCLIPath) {
+		return fmt.Errorf("pass_cli_path must be an absolute path: %s", c.PassCLIPath)
 	}
 
 	// Validate mappings

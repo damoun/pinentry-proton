@@ -14,6 +14,7 @@ import (
 type TestConfig struct {
 	DefaultItem string
 	Timeout     int
+	PassCLIPath string
 	Mappings    []TestMapping
 }
 
@@ -42,6 +43,9 @@ func CreateTestConfig(t *testing.T, config TestConfig) string {
 	var sb strings.Builder
 	fmt.Fprintf(&sb, "default_item: \"%s\"\n", config.DefaultItem)
 	fmt.Fprintf(&sb, "timeout: %d\n", config.Timeout)
+	if config.PassCLIPath != "" {
+		fmt.Fprintf(&sb, "pass_cli_path: \"%s\"\n", config.PassCLIPath)
+	}
 
 	if len(config.Mappings) > 0 {
 		sb.WriteString("\nmappings:\n")

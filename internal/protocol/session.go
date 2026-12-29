@@ -51,11 +51,15 @@ func NewSession(reader io.Reader, writer io.Writer, cfg *config.Config) *Session
 	if cfg.Timeout > 0 {
 		timeout = time.Duration(cfg.Timeout) * time.Second
 	}
+	client := protonpass.NewClient()
+	if cfg.PassCLIPath != "" {
+		client.SetCLIPath(cfg.PassCLIPath)
+	}
 	return &Session{
 		reader:        bufio.NewReader(reader),
 		writer:        writer,
 		config:        cfg,
-		client:        protonpass.NewClient(),
+		client:        client,
 		timeout:       timeout,
 		sensitiveData: make([][]byte, 0),
 	}

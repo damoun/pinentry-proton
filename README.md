@@ -79,6 +79,9 @@ default_item: "pass://Personal/Default Key/password"
 # Timeout in seconds (default: 60)
 timeout: 60
 
+# Absolute path to pass-cli (optional, see below)
+# pass_cli_path: "/custom/path/pass-cli"
+
 # Map pinentry contexts to ProtonPass items
 mappings:
   - name: "GitHub SSH Key"
@@ -99,6 +102,10 @@ Config file locations (checked in order):
 2. `$XDG_CONFIG_HOME/pinentry-proton/config.yaml`
 3. `$HOME/.config/pinentry-proton/config.yaml`
 4. `$HOME/.pinentry-proton.yaml`
+
+### Finding pass-cli
+
+Without `pass_cli_path`, pinentry-proton looks in `PATH`, then in `~/.local/bin`, `/opt/homebrew/bin` and `/usr/local/bin`. gpg-agent keeps the `PATH` of the process that started it, which can differ from your shell's.
 
 ### Matching Rules
 
@@ -165,7 +172,7 @@ On macOS, also add `UseKeychain no` to `~/.ssh/config`.
 pass-cli item view 'pass://YOUR_VAULT/YOUR_ITEM/password'
 ```
 
-**"pass-cli: command not found"** — Install ProtonPass CLI from [protonpass/pass-cli](https://github.com/protonpass/pass-cli).
+**"pass-cli": executable file not found in $PATH** — Install ProtonPass CLI from [protonpass/pass-cli](https://github.com/protonpass/pass-cli). If it is already installed in a custom location, set `pass_cli_path`.
 
 **Agent not using pinentry** — Verify `pinentry-program` is set in `~/.gnupg/gpg-agent.conf`, then `gpgconf --kill gpg-agent`.
 

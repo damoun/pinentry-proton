@@ -9,6 +9,11 @@ default_item: "pass://Personal/Default SSH Key/password"
 # Timeout for password retrieval in seconds (default: 60)
 timeout: 60
 
+# Absolute path to pass-cli (optional)
+# By default pass-cli is searched in PATH, then in ~/.local/bin,
+# /opt/homebrew/bin and /usr/local/bin
+# pass_cli_path: "/custom/path/pass-cli"
+
 # Mappings define which ProtonPass item to use for different contexts
 # Each mapping has a name (for documentation), an item URI, and match criteria
 mappings:

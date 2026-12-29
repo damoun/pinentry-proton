@@ -85,6 +85,16 @@ func TestConfigValidation(t *testing.T) {
 			wantErr: false,
 		},
 		{
+			name:    "Absolute pass_cli_path",
+			config:  Config{PassCLIPath: "/opt/bin/pass-cli"}, //nolint:gosec // G101: file path, not a credential
+			wantErr: false,
+		},
+		{
+			name:    "Relative pass_cli_path",
+			config:  Config{PassCLIPath: "bin/pass-cli"},
+			wantErr: true,
+		},
+		{
 			name: "Invalid default item URI",
 			config: Config{
 				DefaultItem: "invalid-uri",

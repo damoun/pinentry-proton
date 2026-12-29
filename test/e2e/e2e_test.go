@@ -522,6 +522,26 @@ func TestE2E_ErrorRecovery(t *testing.T) {
 	}
 }
 
+// TestE2E_PassCLIPathOption tests that pass_cli_path is used when pass-cli is not in PATH
+func TestE2E_PassCLIPathOption(t *testing.T) {
+	configPath := testutil.CreateTestConfig(t, testutil.TestConfig{
+		DefaultItem: fmt.Sprintf("pass://%s/%s/password", testVault, testItem),
+		Timeout:     60,
+		PassCLIPath: testutil.CreateMockPassCLI(t, testVault, testItem, "password", testPassword),
+	})
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, getBinaryPath(t)) //nolint:gosec // G204: Running test binary, path is controlled
+	cmd.Env = []string{"PATH=/usr/bin:/bin", "HOME=" + t.TempDir(), "PINENTRY_PROTON_CONFIG=" + configPath}
+	cmd.Stdin = strings.NewReader("GETPIN\nBYE\n")
+
+	output, err := cmd.Output()
+	testutil.AssertNoError(t, err, "pinentry failed")
+	testutil.AssertContains(t, string(output), "D "+testPassword+"\n", "GETPIN should return the password")
+}
+
 // TestE2E_MultipleRequestsSameSession tests multiple GETPIN in one session
 func TestE2E_MultipleRequestsSameSession(t *testing.T) {
 	binary := getBinaryPath(t)

@@ -12,6 +12,10 @@ import (
 
 // TestNewClient verifies client initialization
 func TestNewClient(t *testing.T) {
+	binDir := t.TempDir()
+	writeCLI(t, binDir, 0755)
+	t.Setenv("PATH", binDir)
+
 	client := NewClient()
 
 	if client == nil {
@@ -21,6 +25,64 @@ func TestNewClient(t *testing.T) {
 	if client.cliPath != "pass-cli" {
 		t.Errorf("Expected cliPath to be 'pass-cli', got %q", client.cliPath)
 	}
+}
+
+// TestNewClient_FallsBackToLocalBin tests that pass-cli is found in ~/.local/bin
+// when PATH does not include it
+func TestNewClient_FallsBackToLocalBin(t *testing.T) {
+	home := t.TempDir()
+	want := writeCLI(t, filepath.Join(home, ".local", "bin"), 0755)
+	t.Setenv("HOME", home)
+	t.Setenv("PATH", t.TempDir())
+
+	if got := NewClient().cliPath; got != want {
+		t.Errorf("Expected cliPath to be %q, got %q", want, got)
+	}
+}
+
+// TestFindCLI tests the pass-cli lookup order
+func TestFindCLI(t *testing.T) {
+	pathDir, first, second, notExecutable, empty := t.TempDir(), t.TempDir(), t.TempDir(), t.TempDir(), t.TempDir()
+	writeCLI(t, pathDir, 0755)
+	firstCLI := writeCLI(t, first, 0755)
+	secondCLI := writeCLI(t, second, 0755)
+	writeCLI(t, notExecutable, 0644)
+
+	tests := []struct {
+		name string
+		path string
+		dirs []string
+		want string
+	}{
+		{"PATH wins", pathDir, []string{first}, "pass-cli"},
+		{"first directory wins", empty, []string{first, second}, firstCLI},
+		{"missing file is skipped", empty, []string{empty, second}, secondCLI},
+		{"non-executable file is skipped", empty, []string{notExecutable, second}, secondCLI},
+		{"not found", empty, []string{empty}, "pass-cli"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("PATH", tt.path)
+			if got := findCLI(tt.dirs); got != tt.want {
+				t.Errorf("findCLI() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+// writeCLI creates a pass-cli file in dir and returns its path
+func writeCLI(t *testing.T, dir string, mode os.FileMode) string {
+	t.Helper()
+
+	if err := os.MkdirAll(dir, 0755); err != nil { //nolint:gosec // G301: Test fixture directory
+		t.Fatalf("Failed to create directory: %v", err)
+	}
+	path := filepath.Join(dir, "pass-cli")
+	if err := os.WriteFile(path, []byte("#!/bin/sh\n"), mode); err != nil {
+		t.Fatalf("Failed to create pass-cli: %v", err)
+	}
+	return path
 }
 
 // TestSetCLIPath verifies the SetCLIPath method

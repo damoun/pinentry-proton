@@ -8,8 +8,11 @@ import (
 	"log"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 )
+
+const cliName = "pass-cli"
 
 var (
 	// DebugMode controls whether debug logging is enabled
@@ -24,8 +27,31 @@ type Client struct {
 // NewClient creates a new ProtonPass client
 func NewClient() *Client {
 	return &Client{
-		cliPath: "pass-cli",
+		cliPath: findCLI(cliSearchDirs()),
 	}
+}
+
+// cliSearchDirs returns the usual pass-cli install directories. gpg-agent
+// keeps the PATH of the process that started it, which may not include them.
+func cliSearchDirs() []string {
+	dirs := []string{"/opt/homebrew/bin", "/usr/local/bin"}
+	if home, err := os.UserHomeDir(); err == nil {
+		dirs = append([]string{filepath.Join(home, ".local", "bin")}, dirs...)
+	}
+	return dirs
+}
+
+// findCLI prefers pass-cli from PATH, then the first executable found in dirs
+func findCLI(dirs []string) string {
+	if _, err := exec.LookPath(cliName); err == nil {
+		return cliName
+	}
+	for _, dir := range dirs {
+		if path, err := exec.LookPath(filepath.Join(dir, cliName)); err == nil {
+			return path
+		}
+	}
+	return cliName
 }
 
 // SetCLIPath sets a custom path for the pass-cli executable
@@ -73,6 +99,7 @@ func (c *Client) RetrievePassword(ctx context.Context, itemURI string) ([]byte, 
 
 	if DebugMode {
 		log.Printf("[DEBUG] Full URI: %s", fullURI)
+		log.Printf("[DEBUG] Using CLI: %s", c.cliPath)
 	}
 
 	// Execute pass-cli to get the item, passing the full URI (field embedded in path)
